@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ming-Hui Chang | Portfolio</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Gochi+Hand&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'latte-bg': '#F9F7F2',
+                        'latte-dark': '#3E362E',
+                        'latte-med': '#8C7B70',
+                        'latte-light': '#D6CBB8',
+                        'latte-accent': '#C0A080',
+                    },
+                    fontFamily: {
+                        sans: ['Lato', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        hand: ['Gochi Hand', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #F9F7F2;
+            color: #3E362E;
+            cursor: none; 
+            selection-background-color: #D6CBB8;
+            selection-color: #3E362E;
+            overflow-x: hidden;
+        }
+
+        .texture-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.4;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E");
+        }
+
+        .custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            background-color: #3E362E;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, opacity 0.3s;
+        }
+
+        .custom-cursor.hovered {
+            width: 40px;
+            height: 40px;
+            opacity: 0.1;
+            background-color: #3E362E;
+        }
+
+        .photo-frame {
+            position: relative;
+            overflow: hidden;
+            border-radius: 200px 200px 20px 20px;
+            box-shadow: 20px 20px 0px rgba(214, 203, 184, 0.5);
+        }
+        
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.5s ease;
+        }
+
+        .photo-frame:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Modal/Lightbox Styles */
+        .modal-enter-active,
+        .modal-leave-active {
+            transition: opacity 0.3s ease;
+        }
+        .modal-enter-from,
+        .modal-leave-to {
+            opacity: 0;
+        }
+        
+        /* Back to Top Button Animation */
+        .fade-enter-active, .fade-leave-active {
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .fade-enter-from, .fade-leave-to {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="relative min-h-screen">
+        <div class="texture-overlay"></div>
+        <div ref="cursor" class="custom-cursor" :class="{ 'hovered': isHovering }"></div>
+
+        <nav class="fixed top-0 w-full px-6 md:px-8 py-6 flex justify-between items-center z-50 bg-latte-bg/90 backdrop-blur-sm transition-all duration-300 font-sans shadow-sm shadow-latte-dark/5">
+            <div class="flex items-center gap-8">
+                <div class="font-serif text-lg tracking-widest font-bold text-latte-dark">M.H. CHANG</div>
+                <div class="hidden md:flex gap-6 text-xs tracking-widest uppercase text-latte-med">
+                    <a href="#education" class="hover:text-latte-dark transition-colors" @mouseenter="isHovering = true" @mouseleave="isHovering = false">Education</a>
+                    <a href="#experience" class="hover:text-latte-dark transition-colors" @mouseenter="isHovering = true" @mouseleave="isHovering = false">Experience</a>
+                    <a href="#projects" class="hover:text-latte-dark transition-colors" @mouseenter="isHovering = true" @mouseleave="isHovering = false">Projects</a>
+                    <a href="#skills" class="hover:text-latte-dark transition-colors" @mouseenter="isHovering = true" @mouseleave="isHovering = false">Skills</a>
+                </div>
+            </div>
+
+            <a :href="'mailto:' + profileData.contact.email" 
+               @mouseenter="isHovering = true" 
+               @mouseleave="isHovering = false"
+               class="group flex items-center gap-4 text-latte-dark relative pr-2">
+                
+                <span class="font-hand text-xl pt-1 transform group-hover:-rotate-2 transition-transform">Send me a mail</span>
+                
+                <div class="relative">
+                    <svg class="absolute -left-6 -top-4 w-6 h-6 text-latte-med group-hover:text-latte-dark transition-colors transform rotate-[20deg]" viewBox="0 0 50 30" fill="none">
+                        <path d="M2 15C10 5 25 5 35 15C40 20 45 25 48 15M48 15L40 12M48 15L42 22" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+
+                    <svg class="w-7 h-7 text-latte-dark group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+            </a>
+        </nav>
+
+        <header id="hero" class="min-h-screen flex flex-col md:flex-row items-center justify-center px-6 md:px-20 pt-20 max-w-7xl mx-auto">
+            <div class="md:w-1/2 mb-12 md:mb-0 relative z-10">
+                <span class="block text-latte-med text-sm tracking-[0.3em] uppercase mb-6 hero-text">Portfolio 2026</span>
+                
+                <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl leading-[1.1] mb-4 text-latte-dark hero-text">
+                    {{ profileData.name }}
+                </h1>
+                
+                <h2 class="font-serif italic text-3xl md:text-4xl text-latte-med/80 mb-8 hero-text">
+                    Data meets Strategy.
+                </h2>
+
+                <p class="text-latte-dark/80 max-w-lg leading-relaxed mb-8 hero-text font-light text-justify">
+                    {{ profileData.about }}
+                </p>
+                
+                <div class="flex flex-wrap gap-4 hero-text">
+                    <a :href="profileData.contact.linkedin" target="_blank"
+                       @mouseenter="isHovering = true" 
+                       @mouseleave="isHovering = false"
+                       class="px-8 py-3 bg-latte-dark text-latte-bg rounded-full text-sm hover:bg-latte-med transition-colors shadow-lg shadow-latte-dark/20">
+                        LinkedIn
+                    </a>
+                    <a href="#education"
+                       @mouseenter="isHovering = true" 
+                       @mouseleave="isHovering = false"
+                       class="px-6 py-3 border border-latte-dark/20 rounded-full text-sm hover:bg-white transition-colors">
+                        Education
+                    </a>
+                    <a href="#experience"
+                       @mouseenter="isHovering = true" 
+                       @mouseleave="isHovering = false"
+                       class="px-6 py-3 border border-latte-dark/20 rounded-full text-sm hover:bg-white transition-colors">
+                        Experience
+                    </a>
+                    <a href="#projects"
+                       @mouseenter="isHovering = true" 
+                       @mouseleave="isHovering = false"
+                       class="px-6 py-3 border border-latte-dark/20 rounded-full text-sm hover:bg-white transition-colors">
+                        Projects
+                    </a>
+                    <a href="#skills"
+                       @mouseenter="isHovering = true" 
+                       @mouseleave="isHovering = false"
+                       class="px-6 py-3 border border-latte-dark/20 rounded-full text-sm hover:bg-white transition-colors">
+                        Skills
+                    </a>
+                </div>
+            </div>
+
+            <div class="md:w-1/2 flex justify-center md:justify-end relative z-10 hero-img opacity-0">
+                <div class="w-72 h-[450px] md:w-96 md:h-[550px] photo-frame bg-gray-200">
+                    <img :src="profileData.photoUrl" alt="Ming-Hui Chang">
+                </div>
+            </div>
+        </header>
+
+        <section id="education" class="py-24 bg-white/50 px-6 md:px-20 relative">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-16">
+                    <span class="text-latte-med text-sm tracking-[0.3em] uppercase">Academic Background</span>
+                    <h3 class="font-serif text-3xl md:text-4xl mt-4 text-latte-dark">Education</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 relative">
+                    <div class="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-latte-dark/10"></div>
+
+                    <div v-for="edu in profileData.education" class="text-center md:text-left md:px-12 group hover:-translate-y-2 transition-transform duration-500">
+                        <div class="text-sm font-mono text-latte-med mb-2">{{ edu.year }}</div>
+                        <h4 class="font-serif text-2xl text-latte-dark mb-2 group-hover:text-latte-accent transition-colors leading-tight">{{ edu.school }}</h4>
+                        <div class="text-lg font-light text-latte-dark/80 mb-2">{{ edu.degree }}</div>
+                        
+                        <div v-if="edu.gpa" class="inline-block bg-latte-dark text-white text-xs px-2 py-1 rounded mb-2">
+                            GPA: {{ edu.gpa }}
+                        </div>
+                        
+                        <div class="text-sm text-latte-med/70 mb-4">{{ edu.location }}</div>
+                        
+                        <div v-if="edu.coursework" class="pt-4 border-t border-latte-dark/5">
+                            <p class="text-xs text-latte-dark/60 leading-relaxed italic">
+                                <span class="font-bold not-italic text-latte-med">Relevant Coursework:</span><br>
+                                {{ edu.coursework }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="experience" class="py-32 px-6 md:px-20 max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row gap-8 md:gap-24">
+                
+                <div class="md:w-1/4">
+                    <div class="sticky top-32">
+                        <h2 id="exp-title" class="font-serif text-4xl md:text-5xl mb-6 text-latte-light transition-colors duration-700">Working<br>Experience</h2>
+                        <p class="text-latte-med text-sm">Professional Career</p>
+                    </div>
+                </div>
+
+                <div class="md:w-3/4">
+                    <div class="relative border-l-2 border-latte-dark/10 ml-[120px] md:ml-[200px] space-y-20 pb-8">
+                        
+                        <div v-for="(job, index) in profileData.experience" :key="index" class="group experience-item relative pl-8 md:pl-12">
+                            
+                            <div class="absolute -left-[130px] md:-left-[210px] top-1 w-[120px] md:w-[190px] text-right whitespace-nowrap">
+                                <span class="text-xs md:text-sm tracking-widest text-latte-med font-mono block">{{ job.period }}</span>
+                            </div>
+
+                            <div class="absolute -left-[9px] top-1.5 w-[20px] h-[20px] rounded-full border-4 border-latte-bg z-10 flex items-center justify-center transition-all duration-300 group-hover:scale-125 group-hover:border-latte-dark bg-latte-dark">
+                            </div>
+
+                            <div class="mb-4">
+                                <h3 class="font-serif text-2xl group-hover:text-latte-med transition-colors">{{ job.role }}</h3>
+                                <div class="text-sm font-bold text-latte-med mt-1 opacity-80">
+                                    {{ job.company }} 
+                                    <span v-if="job.location" class="font-normal opacity-60 ml-1">| {{ job.location }}</span>
+                                </div>
+                            </div>
+                            
+                            <ul class="space-y-3 text-latte-dark/80 font-light text-sm leading-relaxed mb-6">
+                                <li v-for="desc in job.description" class="list-disc list-inside marker:text-latte-accent pl-2 -indent-2">
+                                    {{ desc }}
+                                </li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects" class="py-32 px-6 md:px-20 max-w-7xl mx-auto bg-white/40">
+            <div class="flex flex-col md:flex-row gap-8 md:gap-24">
+                
+                <div class="md:w-1/4">
+                    <div class="sticky top-32">
+                        <h2 class="font-serif text-4xl md:text-5xl mb-6 text-latte-light">Key<br>Projects</h2>
+                        <p class="text-latte-med text-sm">Academic & Professional</p>
+                    </div>
+                </div>
+
+                <div class="md:w-3/4">
+                    <div class="relative border-l-2 border-latte-dark/10 ml-[120px] md:ml-[200px] space-y-20 pb-8">
+                        
+                        <div v-for="(project, index) in profileData.projects" :key="index" class="group experience-item relative pl-8 md:pl-12">
+                            
+                            <div class="absolute -left-[130px] md:-left-[210px] top-1 w-[120px] md:w-[190px] text-right whitespace-nowrap">
+                                <span class="text-xs md:text-sm tracking-widest text-latte-med font-mono block">{{ project.period }}</span>
+                            </div>
+
+                            <div class="absolute -left-[9px] top-1.5 w-[20px] h-[20px] rounded-full border-4 border-latte-bg z-10 flex items-center justify-center transition-all duration-300 group-hover:scale-125 bg-white border-latte-med">
+                                <div class="w-1.5 h-1.5 rounded-full bg-latte-med"></div>
+                            </div>
+
+                            <div class="mb-4">
+                                <span class="text-[10px] font-bold tracking-[0.2em] px-2 py-1 rounded uppercase inline-block mb-3 bg-latte-dark/5 text-latte-med/80 border border-latte-dark/5">
+                                    {{ project.type }}
+                                </span>
+
+                                <h3 class="font-serif text-2xl group-hover:text-latte-med transition-colors">{{ project.role }}</h3>
+                                <div class="text-sm font-bold text-latte-med mt-1 opacity-80">
+                                    {{ project.company }} 
+                                    <span v-if="project.location" class="font-normal opacity-60 ml-1">| {{ project.location }}</span>
+                                </div>
+                            </div>
+                            
+                            <ul class="space-y-3 text-latte-dark/80 font-light text-sm leading-relaxed mb-6">
+                                <li v-for="desc in project.description" class="list-disc list-inside marker:text-latte-accent pl-2 -indent-2">
+                                    {{ desc }}
+                                </li>
+                            </ul>
+
+                            <div v-if="project.demoImage" class="mt-4">
+                                <button @click="openModal(project.demoImage)" 
+                                        class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest border border-latte-med/30 px-4 py-2 rounded hover:bg-latte-med hover:text-white transition-all">
+                                    <span>📷</span> View Project Demo
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="py-24 border-t border-latte-dark/5 bg-white/30 backdrop-blur-sm px-6 md:px-20">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-16">
+                    <span class="text-latte-med text-sm tracking-[0.3em] uppercase">Expertise</span>
+                    <h3 class="font-serif text-3xl md:text-4xl mt-4 text-latte-dark">Skills & Activities</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16 mb-20">
+                    <div v-for="(category, index) in profileData.skillCategories" :key="index" class="group">
+                        <h4 class="font-serif text-xl text-latte-dark mb-6 border-b border-latte-accent/30 pb-2 inline-block">{{ category.title }}</h4>
+                        <ul class="space-y-3">
+                            <li v-for="skill in category.items" class="flex items-start gap-3 text-latte-dark/80 font-light">
+                                <span class="text-latte-accent mt-1">✦</span>
+                                <span>{{ skill }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="languages" class="border-t border-latte-dark/10 pt-16">
+                    <div class="max-w-4xl mx-auto text-center">
+                        <span class="text-latte-med text-xs tracking-[0.3em] uppercase block mb-8">Languages</span>
+                        <div class="flex flex-col md:flex-row justify-center gap-12 md:gap-24">
+                            <div v-for="lang in profileData.languages" class="group">
+                                <span class="font-serif text-3xl text-latte-dark group-hover:text-latte-med transition-colors">{{ lang.name }}</span>
+                                <span class="block text-xs font-bold text-latte-med mt-2 tracking-widest uppercase opacity-70">{{ lang.level }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="py-32 px-6 text-center relative overflow-hidden bg-white">
+            <div class="relative z-10">
+                <p class="text-latte-med text-sm uppercase tracking-widest mb-8">Let's Connect</p>
+                
+                <div class="flex flex-col gap-6 items-center">
+                    <a :href="'mailto:' + profileData.contact.email" 
+                       @mouseenter="isHovering = true" 
+                       @mouseleave="isHovering = false"
+                       class="font-serif text-3xl md:text-5xl italic border-b-2 border-transparent hover:border-latte-accent transition-all duration-300">
+                        {{ profileData.contact.email }}
+                    </a>
+
+                    <a :href="'tel:' + profileData.contact.phone.replace(/\s+/g, '')" 
+                       @mouseenter="isHovering = true" 
+                       @mouseleave="isHovering = false"
+                       class="font-sans text-xl md:text-2xl text-latte-med hover:text-latte-dark transition-colors flex items-center gap-2 cursor-pointer">
+                        <span>📞</span> {{ profileData.contact.phone }}
+                    </a>
+                </div>
+                
+                <div class="mt-16 text-xs text-latte-med/60">
+                    <p>Designed for Ming-Hui Chang © 2026</p>
+                </div>
+            </div>
+        </footer>
+
+        <transition name="fade">
+            <button v-show="showBackToTop" 
+                    @click="scrollToTop"
+                    @mouseenter="isHovering = true"
+                    @mouseleave="isHovering = false"
+                    class="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-latte-dark text-white shadow-lg flex items-center justify-center hover:bg-latte-med transition-colors z-40 group cursor-pointer">
+                <svg class="w-6 h-6 transform group-hover:-translate-y-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                </svg>
+            </button>
+        </transition>
+
+        <transition name="modal">
+            <div v-if="showModal" class="fixed inset-0 z-[999] flex items-center justify-center bg-black/90 backdrop-blur-md p-4" @click="closeModal">
+                <div class="relative max-w-5xl w-full max-h-[90vh] overflow-auto rounded-lg shadow-2xl" @click.stop>
+                    <button @click="closeModal" class="absolute top-4 right-4 text-white bg-black/50 rounded-full w-10 h-10 flex items-center justify-center hover:bg-white hover:text-black transition-colors z-10">
+                        ✕
+                    </button>
+                    <img :src="currentImage" alt="Project Demo" class="w-full h-auto block rounded">
+                </div>
+            </div>
+        </transition>
+
+    </div>
+
+    <script>
+        const { createApp, ref, onMounted, onUnmounted } = Vue;
+
+        const profileData = {
+            name: "Ming-Hui Chang",
+            title: "Business Analytics Specialist",
+            photoUrl: "證件照.jpg", 
+            about: "Hello! This is Ming. I’m a Business Analytics specialist and a recent Master's graduate from Arizona State University. My passion? Bridging the gap between operational logistics and data strategy. I love turning complex datasets into clear, actionable insights that boost efficiency and drive revenue. Whether it's using Python, Machine Learning, or Computer Vision, I'm all about solving real-world business puzzles with tech!",
+            contact: {
+                email: "minghuic0716@gmail.com",
+                phone: "+1 (480) 972-5415",
+                linkedin: "https://www.linkedin.com/in/ming-hui-chang"
+            },
+            skillCategories: [
+                {
+                    title: "Analytics & BI",
+                    items: ["SQL", "Excel (Pivot Tables/VLOOKUP/VBA)", "Power BI", "Tableau", "IBM SPSS"]
+                },
+                {
+                    title: "Programming",
+                    items: ["Python (Data Analysis, ML, API Integration)", "R Language", "Pandas & NumPy"]
+                },
+                {
+                    title: "Supply Chain Platforms",
+                    items: ["SAP (Sales Order Processing)", "EIS (Operational & Management Reporting)"]
+                },
+                {
+                    title: "Certifications",
+                    items: ["AI Model Development-Beginner (ASU)", "Introduction to Data Analytics (IBM)", "Lean Six Sigma"]
+                }
+            ],
+            languages: [
+                { name: "Mandarin", level: "Native" },
+                { name: "English", level: "Fluent" }
+            ],
+            education: [
+                {
+                    school: "Arizona State University",
+                    degree: "MS in Business Analytics - Supply Chain Analytics Track",
+                    year: "Aug 2024 – Dec 2025",
+                    location: "Tempe, Arizona",
+                    gpa: "3.92",
+                    coursework: "Logistics in the Supply Chain, Descriptive and Predictive Analytics, Python for Data Analysis, Machine Learning in Business, Quantitative Risk Management, Analytical Decision Modeling"
+                },
+                {
+                    school: "Providence University",
+                    degree: "Bachelor of Business Administration, Finance",
+                    year: "Sep 2017 – Jun 2021",
+                    location: "Taichung, Taiwan",
+                    coursework: "Financial Marketing Management, Financial Statement Analysis, Quantitative Analysis"
+                }
+            ],
+            experience: [
+                {
+                    role: "Business Operations Specialist – Multi-Subsidiary Operations",
+                    company: "Vedan Enterprise Corporation",
+                    location: "Taichung, Taiwan",
+                    period: "Sep 2021 – Jun 2022",
+                    description: [
+                        "Consolidated sales, inventory, and order data across 11 subsidiaries using Excel and Power BI, improving group-level demand visibility by 70%+ and supporting supplier-side supply planning.",
+                        "Utilized EIS (Executive Information System) to monitor cross-subsidiary sales performance, inventory positions, and shipment status, enabling management-level operational decision-making.",
+                        "Coordinated cross-entity operations with headquarters leadership and subsidiary managers across an operational network of 160+ staff to align supply availability with customer demand."
+                    ]
+                },
+                {
+                    role: "Business Operations Specialist – Retail (Supermarket) Accounts",
+                    company: "Vedan Enterprise Corporation",
+                    location: "Taichung, Taiwan",
+                    period: "Jul 2021 – Sep 2021",
+                    description: [
+                        "Tracked nationwide inventory levels and replenishment status for key supermarket accounts using backend data and dashboards to support stable supply execution.",
+                        "Conducted cross-channel market price checks across multiple retail channels to support pricing compliance with supermarket contract requirements.",
+                        "Used SAP (ERP) to monitor daily outbound shipments, support order execution, and handle inventory exceptions, including special orders and near-expiry inventory coordination across sales and logistics teams."
+                    ]
+                }
+            ],
+            // 獨立的專案區塊數據 (包含類型)
+            projects: [
+                {
+                    type: "ACADEMIC",
+                    role: "Automated Inventory Tracking with Computer Vision",
+                    company: "Pitchforks Dining Hall, Arizona State University",
+                    location: "Tempe, Arizona",
+                    period: "Mar 2025 – May 2025",
+                    demoImage: "cvprojectsample.png", 
+                    description: [
+                        "Designed an automated inventory tracking solution using computer vision to eliminate manual counting across multiple storage zones.",
+                        "Trained and validated a computer vision model to support inventory detection accuracy and operational reliability.",
+                        "Integrated inventory outputs into an end-to-end workflow to support inventory visibility, replenishment decisions, and scalable operations."
+                    ]
+                },
+                {
+                    type: "WORK",
+                    role: "Custom Bottled Water Program – Supply Chain & Logistics Project",
+                    company: "Vedan Enterprise Corporation",
+                    location: "Taichung, Taiwan",
+                    period: "Dec 2021 – Feb 2022",
+                    description: [
+                        "Coordinated supplier-side production quantities, packaging, and delivery schedules for custom bottled water programs serving 3 banking clients.",
+                        "Fulfilled 10,000+ units per client on time with zero customer complaints, supporting customer procurement requirements and generating USD 40K in project revenue."
+                    ]
+                }
+            ]
+        };
+
+        createApp({
+            setup() {
+                const isHovering = ref(false);
+                const cursor = ref(null);
+                const showModal = ref(false);
+                const currentImage = ref('');
+                const showBackToTop = ref(false);
+
+                const moveCursor = (e) => {
+                    if (cursor.value) {
+                        gsap.to(cursor.value, {
+                            x: e.clientX,
+                            y: e.clientY,
+                            duration: 0.15,
+                            ease: "power2.out"
+                        });
+                    }
+                };
+
+                const openModal = (imgUrl) => {
+                    currentImage.value = imgUrl;
+                    showModal.value = true;
+                };
+
+                const closeModal = () => {
+                    showModal.value = false;
+                };
+
+                // Back to Top Logic
+                const handleScroll = () => {
+                    if (window.scrollY > 300) {
+                        showBackToTop.value = true;
+                    } else {
+                        showBackToTop.value = false;
+                    }
+                };
+
+                const scrollToTop = () => {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                };
+
+                onMounted(() => {
+                    window.addEventListener('mousemove', moveCursor);
+                    window.addEventListener('scroll', handleScroll);
+                    window.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') closeModal();
+                    });
+
+                    gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+                    // Hero Text Animation
+                    gsap.from(".hero-text", {
+                        y: 50,
+                        opacity: 0,
+                        duration: 1.2,
+                        stagger: 0.1,
+                        ease: "power3.out",
+                        delay: 0.2
+                    });
+
+                    gsap.to(".hero-img", {
+                        opacity: 1,
+                        duration: 1.5,
+                        ease: "power2.out",
+                        delay: 0.5
+                    });
+
+                    // Experience Items Animation
+                    gsap.utils.toArray('.experience-item').forEach((item) => {
+                        gsap.from(item, {
+                            scrollTrigger: {
+                                trigger: item,
+                                start: "top 85%",
+                            },
+                            y: 30,
+                            opacity: 0,
+                            duration: 0.8,
+                            ease: "power2.out"
+                        });
+                    });
+
+                    // Title Interaction
+                    gsap.to("#exp-title", {
+                        scrollTrigger: {
+                            trigger: "#experience",
+                            start: "top center",
+                            toggleActions: "play reverse play reverse"
+                        },
+                        color: "#3E362E",
+                        duration: 0.5
+                    });
+                });
+
+                onUnmounted(() => {
+                    window.removeEventListener('scroll', handleScroll);
+                });
+
+                return {
+                    profileData,
+                    isHovering,
+                    cursor,
+                    showModal,
+                    currentImage,
+                    openModal,
+                    closeModal,
+                    showBackToTop,
+                    scrollToTop
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
